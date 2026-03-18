@@ -1,14 +1,286 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="ko">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hello World</title>
-  <link href='/style.css' rel='stylesheet'>
+  <title>오늘의 불교 경전 글귀</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Pretendard", "Noto Sans KR", sans-serif;
+      background: linear-gradient(180deg, #f8f5ef 0%, #efe7da 100%);
+      color: #2f2a24;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 760px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(8px);
+      border-radius: 24px;
+      padding: 36px 28px;
+      box-shadow: 0 20px 50px rgba(80, 60, 30, 0.12);
+      border: 1px solid rgba(120, 100, 70, 0.12);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: #e8dcc7;
+      color: #6b5635;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 32px;
+      line-height: 1.3;
+      color: #3a2e20;
+    }
+
+    .date {
+      font-size: 15px;
+      color: #7b6a56;
+      margin-bottom: 28px;
+    }
+
+    .quote {
+      font-size: 27px;
+      line-height: 1.7;
+      font-weight: 600;
+      margin-bottom: 24px;
+      word-break: keep-all;
+    }
+
+    .source {
+      font-size: 17px;
+      color: #6d5b46;
+      margin-bottom: 28px;
+    }
+
+    .meaning {
+      background: #faf6ef;
+      border-left: 4px solid #c7ab7a;
+      padding: 18px 18px;
+      border-radius: 12px;
+      color: #4a4035;
+      font-size: 16px;
+      line-height: 1.8;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 28px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      opacity: 0.95;
+    }
+
+    .primary {
+      background: #8b6b3f;
+      color: white;
+    }
+
+    .secondary {
+      background: #e9e1d2;
+      color: #5b472c;
+    }
+
+    .footer {
+      margin-top: 24px;
+      font-size: 13px;
+      color: #8a7b68;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 640px) {
+      .card {
+        padding: 28px 20px;
+      }
+
+      h1 {
+        font-size: 26px;
+      }
+
+      .quote {
+        font-size: 22px;
+      }
+    }
+  </style>
 </head>
 <body>
-  <h1>Hello, world!</h1>
-  <button onclick="console.log('hello');">Press me</button>
-  <script defer type="text/javascript" src="/main.js"></script>
+  <main class="card">
+    <div class="badge">하루 한 구절</div>
+    <h1>오늘의 불교 경전 글귀</h1>
+    <div class="date" id="dateText"></div>
+
+    <div class="quote" id="quoteText"></div>
+    <div class="source" id="sourceText"></div>
+    <div class="meaning" id="meaningText"></div>
+
+    <div class="actions">
+      <button class="primary" id="todayBtn">오늘의 글귀 다시 보기</button>
+      <button class="secondary" id="randomBtn">다른 글귀 보기</button>
+      <button class="secondary" id="copyBtn">글귀 복사</button>
+    </div>
+
+    <div class="footer">
+      ※ 날짜 기준으로 하루에 하나씩 자동 표시됩니다.  
+      ※ 아래 문구는 널리 알려진 불교 경전의 가르침을 바탕으로 정리한 예시 문구입니다.
+    </div>
+  </main>
+
+  <script>
+    const quotes = [
+      {
+        text: "모든 것은 마음이 앞선다. 마음이 주인이며, 마음이 모든 것을 만든다.",
+        source: "법구경",
+        meaning: "삶의 말과 행동은 마음에서 시작됩니다. 마음을 바르게 다스리는 일이 곧 삶을 바르게 세우는 시작입니다."
+      },
+      {
+        text: "미움은 미움으로써 그치지 않고, 사랑으로써 그친다. 이것은 영원한 진리이다.",
+        source: "법구경",
+        meaning: "갈등은 같은 방식의 분노로 해결되지 않습니다. 자비와 이해가 결국 악순환을 멈추게 합니다."
+      },
+      {
+        text: "자신을 이기는 것이 전쟁에서 천 명을 이기는 것보다 낫다.",
+        source: "법구경",
+        meaning: "가장 어려운 승리는 외부가 아니라 자신의 욕심, 분노, 집착을 다스리는 데 있습니다."
+      },
+      {
+        text: "집착이 있는 곳에 괴로움이 생긴다.",
+        source: "불교 기본 가르침",
+        meaning: "놓지 못하는 마음이 고통을 키웁니다. 붙잡음이 줄어들수록 마음은 가벼워집니다."
+      },
+      {
+        text: "과거에 머물지 말고, 미래를 바라지 말며, 오직 현재의 순간을 관찰하라.",
+        source: "니까야 계열 가르침 요지",
+        meaning: "마음의 평온은 지금 이 순간에 집중할 때 찾아옵니다. 현재를 알아차리는 것이 수행의 핵심입니다."
+      },
+      {
+        text: "스스로를 등불로 삼고, 진리를 등불로 삼아라.",
+        source: "대반열반 관련 가르침",
+        meaning: "남에게만 의지하지 말고 스스로 깨어 살라는 뜻입니다. 삶의 기준을 진리 위에 세우라는 가르침입니다."
+      },
+      {
+        text: "욕망은 불과 같아서 만족할 줄 모른다.",
+        source: "경전 전반의 공통 가르침",
+        meaning: "끝없는 욕망은 채워도 다시 커집니다. 절제와 알아차림이 마음의 자유를 줍니다."
+      },
+      {
+        text: "말을 많이 하는 것이 지혜로운 것이 아니다. 평안하고 두려움 없고 미움 없는 자가 지혜로운 사람이다.",
+        source: "법구경",
+        meaning: "지혜는 화려한 말보다 삶의 태도에서 드러납니다. 차분함과 자비가 참된 지혜의 표지입니다."
+      },
+      {
+        text: "한 방울씩 떨어지는 물이 항아리를 채우듯, 작은 선도 쌓여 큰 복이 된다.",
+        source: "법구경",
+        meaning: "작은 좋은 습관과 선한 행동은 사소해 보여도 결국 삶 전체를 바꿉니다."
+      },
+      {
+        text: "분노를 버리면 편안히 잠들고, 분노를 버리면 슬픔을 덜게 된다.",
+        source: "경전 가르침 요지",
+        meaning: "분노는 먼저 자기 마음을 괴롭힙니다. 놓아버릴수록 평화가 가까워집니다."
+      },
+      {
+        text: "모든 인연 따라 생겨난 것은 결국 사라진다.",
+        source: "연기와 무상에 대한 가르침",
+        meaning: "영원히 고정된 것은 없습니다. 변화의 이치를 이해하면 집착이 줄고 지혜가 깊어집니다."
+      },
+      {
+        text: "남의 허물은 보기 쉬우나 자신의 허물은 보기 어렵다.",
+        source: "법구경",
+        meaning: "수행은 남을 판단하는 데 있지 않고 자기 마음을 비추어 보는 데 있습니다."
+      },
+      {
+        text: "선을 행하는 일에 서둘러라. 악은 마음이 빈틈을 타고 들어온다.",
+        source: "법구경",
+        meaning: "좋은 마음과 행동은 미루지 않을수록 좋습니다. 방심은 쉽게 어두운 습관을 키웁니다."
+      },
+      {
+        text: "몸과 말과 마음을 고요히 한 사람은 참으로 잘 다스려진 사람이다.",
+        source: "법구경",
+        meaning: "수행은 생각만이 아니라 말과 행동까지 조화롭게 다스리는 데서 완성됩니다."
+      }
+    ];
+
+    function getTodayIndex() {
+      const today = new Date();
+      const base = new Date(today.getFullYear(), 0, 1);
+      const diff = today - base;
+      const day = Math.floor(diff / (1000 * 60 * 60 * 24));
+      return day % quotes.length;
+    }
+
+    function formatDate(date) {
+      return new Intl.DateTimeFormat("ko-KR", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        weekday: "long"
+      }).format(date);
+    }
+
+    function renderQuote(index) {
+      const item = quotes[index];
+      document.getElementById("quoteText").textContent = `“${item.text}”`;
+      document.getElementById("sourceText").textContent = `출처: ${item.source}`;
+      document.getElementById("meaningText").textContent = item.meaning;
+      document.getElementById("dateText").textContent = formatDate(new Date());
+    }
+
+    function renderRandomQuote() {
+      const randomIndex = Math.floor(Math.random() * quotes.length);
+      renderQuote(randomIndex);
+    }
+
+    document.getElementById("todayBtn").addEventListener("click", () => {
+      renderQuote(getTodayIndex());
+    });
+
+    document.getElementById("randomBtn").addEventListener("click", () => {
+      renderRandomQuote();
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      const quote = document.getElementById("quoteText").textContent;
+      const source = document.getElementById("sourceText").textContent;
+
+      try {
+        await navigator.clipboard.writeText(`${quote}\n${source}`);
+        alert("글귀가 복사되었습니다.");
+      } catch (e) {
+        alert("복사에 실패했습니다.");
+      }
+    });
+
+    renderQuote(getTodayIndex());
+  </script>
 </body>
 </html>
